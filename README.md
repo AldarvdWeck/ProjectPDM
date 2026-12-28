@@ -81,3 +81,49 @@ python3 pid.py                                                # opens a PyBullet
 `Ctrl+Shift+P` → **Python: Select Interpreter** → `pdm` (Python 3.12). If VS Code offers to create a virtual environment, decline: we use the conda environment.
  
 ---
+ 
+## Workflow
+ 
+- Work on a branch per component (e.g. `world`, `rrt`, `mpc`). One person per branch; do not commit directly to `main`.
+- Merge through a pull request reviewed by one teammate. Keep pull requests small.
+- Keep configs and seeds in files, not hard-coded, so every result in the report can be reproduced with one command.
+ 
+### Every time you start working
+ 
+```bash
+conda activate pdm
+cd PDM_project/ProjectPDM
+git checkout main
+git pull                          # get the merged work of the others
+git checkout <your-branch>
+git merge main                    # bring main's changes into your branch
+```
+ 
+First time on a new task, create a branch from an up-to-date `main` instead:
+ 
+```bash
+git checkout main && git pull
+git checkout -b <new-branch>
+git push -u origin <new-branch>   # first push only; afterwards just git push
+```
+ 
+### While working
+ 
+```bash
+git add <files>
+git commit -m "Say what changed"
+git push
+```
+ 
+When a piece is finished, open a pull request on GitHub (`base: main` ← `compare: <your-branch>`). After it is merged, run the "every time you start working" steps again. VS Code will then show "Sync Changes" for your branch: that is the merge commit, just push it.
+ 
+### Rules
+ 
+- **New packages:** add them to `requirements.txt` in the same commit. After pulling, everyone runs `pip install -r requirements.txt`.
+- **Running code:** always from the repo root, as a module, e.g. `python -m scripts.fly_through_hatch`, so imports like `from env.world import hall_boxes` work. Every code folder has an (empty) `__init__.py`.
+- **Do not commit** results, videos or other large files (`results/` is in `.gitignore`). Commit the configs and seeds instead.
+- **Shared code** (the box list, the interfaces under Conventions) only changes after agreeing with the team.
+- **Never commit in `gym-pybullet-drones`.** It also shows up in VS Code's Source Control panel; always check you are in `ProjectPDM`.
+- **Merge conflict:** VS Code shows "Accept Current / Incoming / Both". If unsure, ask the person who wrote the other part.
+ 
+---
