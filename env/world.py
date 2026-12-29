@@ -1,0 +1,40 @@
+"""Static world: one list of axis-aligned boxes, shared by PyBullet and the planner.
+Box format: (x_min, x_max, y_min, y_max, z_min, z_max), metres, z up."""
+
+# Hall dimensions (small, for the default Crazyflie)
+L, W, H = 6.0, 4.0, 2.0     # length (x), width (y), height (z)
+T = 0.1                     # wall thickness
+
+# Hatch in the front wall (x = L)
+S = 0.4                     # hatch size (square)
+HATCH_Y = W / 2             # centre of the hatch in y
+HATCH_Z = 0.8               # height of the lower edge
+
+D = 0.5                     # distance of the waypoints in front of / behind the wall
+
+
+def hall_boxes():
+    boxes = []
+
+    # Side walls
+    boxes.append((0, L, 0, T, 0, H))                 # left wall (y = 0)  
+    boxes.append((0, L, W - T, W, 0, H))             # right wall (y = W)
+
+    # Back wall (x = 0) and ceiling
+    boxes.append((0, T, 0, W, 0, H))                 # back wall
+    boxes.append((0, L, 0, W, H - T, H))             # ceiling (on top of the walls)
+
+    # Front wall (x = L) with hatch: 4 boxes around the opening
+    x0, x1 = L - T, L
+    boxes.append((x0, x1, 0, W, 0, HATCH_Z))         # below the hatch  
+    boxes.append((x0, x1, 0, W, HATCH_Z + S, H))     # above the hatch
+    boxes.append((x0, x1, 0, HATCH_Y - S / 2, 0, H)) # left of the hatch
+    boxes.append((x0, x1, HATCH_Y + S / 2, W, 0, H)) # right of the hatch
+
+    # Later: a few shelves inside the hall
+    return boxes
+
+
+START = (1.0, W / 2, 0.1)                            # on the floor, near the back wall
+W_IN  = (L - D, HATCH_Y, HATCH_Z + S / 2)              # D in front of the wall, inside
+W_OUT = (L + D, HATCH_Y, HATCH_Z + S / 2)          # D behind the wall, outside
