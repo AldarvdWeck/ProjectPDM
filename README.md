@@ -53,11 +53,11 @@ We use the maintained version from **learnsyslab**, not the older `utiasDSL` rep
 cd PDM_project
 git clone https://github.com/learnsyslab/gym-pybullet-drones.git
 cd gym-pybullet-drones
-git checkout <d647e1b67d7504efd186896ecce9e99574dbd916>     # pinned version, see below
+git checkout d647e1b67d7504efd186896ecce9e99574dbd916     # pinned version, see below
 pip install -e .
 ```
  
-Pinned commit: `<d647e1b67d7504efd186896ecce9e99574dbd916>`
+Pinned commit: `d647e1b67d7504efd186896ecce9e99574dbd916`
  
 If pip fails while building PyBullet, install a compiler first and retry:
  
@@ -127,3 +127,72 @@ When a piece is finished, open a pull request on GitHub (`base: main` ← `compa
 - **Merge conflict:** VS Code shows "Accept Current / Incoming / Both". If unsure, ask the person who wrote the other part.
  
 ---
+
+## Running
+
+Always run from the repository root, with the `pdm` environment active:
+
+```bash
+conda activate pdm
+cd PDM_project/ProjectPDM
+```
+
+| Command | What it does |
+|---|---|
+| `python -m scripts.view_world` | Opens the world in PyBullet (ceiling transparent) to look around |
+| `python -m scripts.plot_world` | Plots the world as 2D slices (top view at hatch height, side view) |
+| `python -m scripts.fly_through_hatch` | Milestone test: the drone flies from `START` through the hatch to `W_OUT` with the built-in PID |
+| `python -m tests.test_reference` | Checks the reference generator `densify` |
+
+**GUI controls:** Ctrl + left drag to rotate, scroll to zoom, Ctrl + middle drag to pan. Dragging *without* Ctrl pulls on objects, so avoid that during a run.
+
+### The world (`env/world.py`)
+
+| Name | Meaning |
+|---|---|
+| `all_boxes()` | **All static obstacles. Use this for planning and collision checks.** |
+| `hall_boxes()`, `ceiling_box()` | Walls and ceiling separately (only for drawing) |
+| `START`, `W_IN`, `W_OUT` | Start position, waypoint just inside the hatch, waypoint just outside |
+| `BOUNDS` | Region in which the planner may sample `(x_min, x_max, y_min, y_max, z_min, z_max)` |
+
+Boxes are `(x_min, x_max, y_min, y_max, z_min, z_max)` in metres, z up. They are **not** inflated: the planner must inflate them by the drone radius plus a margin.
+
+### The simulator (`env/sim.py`)
+
+`DeliverySim` wraps the world, one Crazyflie and the built-in PID:
+
+| Function | What it does |
+|---|---|
+| `DeliverySim(gui=True, ctrl_freq=48, start=START)` | Creates the environment with all boxes |
+| `get_state()` | Returns `(position, velocity)`, each a `(3,)` array |
+| `step(target_pos)` | One control step: the PID flies towards `target_pos` |
+| `in_collision()` | `True` if the drone touches any box |
+| `draw_path(points, color)` | Draws a polyline in the GUI, e.g. an RRT* path |
+| `close()` | Closes the simulation |
+
+`planning/reference.py` has `densify(waypoints, speed, ctrl_freq)`, which turns a few waypoints into one target point per control step. Use it to fly a path with the PID.
+
+### Example
+
+```python
+from env.sim import DeliverySim
+from env.world import START, W_IN, W_OUT
+from planning.reference import densify
+
+sim = DeliverySim(gui=True)
+ref = densify([START, W_IN, W_OUT], speed=0.5, ctrl_freq=48)
+sim.draw_path(ref[::10])
+
+collided = False
+for i in range(len(ref) + 2 * 48):              # plus 2 s hovering at the end
+    sim.step(ref[min(i, len(ref) - 1)])
+    collided = collided or sim.in_collision()
+
+pos, vel = sim.get_state()
+print("collision:", collided, "final position:", pos)
+sim.close()
+```
+
+To fly your own path (e.g. from RRT*), replace `[START, W_IN, W_OUT]` with your list of waypoints.
+
+**Known issue:** the PID overshoots the final waypoint by about 15–20 cm, because it gets no target velocity yet (see GitHub issue).
