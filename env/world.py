@@ -17,22 +17,30 @@ def hall_boxes():
     boxes = []
 
     # Side walls
-    boxes.append((0, L, 0, T, 0, H))                 # left wall (y = 0)  
-    boxes.append((0, L, W - T, W, 0, H))             # right wall (y = W)
+    boxes.append((0, L, 0, T, 0, H))                 # left wall 
+    boxes.append((0, L, W - T, W, 0, H))             # right wall 
 
     # Back wall (x = 0) and ceiling
     boxes.append((0, T, 0, W, 0, H))                 # back wall
-    boxes.append((0, L, 0, W, H - T, H))             # ceiling (on top of the walls)
 
     # Front wall (x = L) with hatch: 4 boxes around the opening
     x0, x1 = L - T, L
     boxes.append((x0, x1, 0, W, 0, HATCH_Z))         # below the hatch  
     boxes.append((x0, x1, 0, W, HATCH_Z + S, H))     # above the hatch
-    boxes.append((x0, x1, 0, HATCH_Y - S / 2, 0, H)) # left of the hatch
-    boxes.append((x0, x1, HATCH_Y + S / 2, W, 0, H)) # right of the hatch
+    boxes.append((x0, x1, 0, HATCH_Y - S / 2, HATCH_Z, HATCH_Z + S)) # left of the hatch
+    boxes.append((x0, x1, HATCH_Y + S / 2, W, HATCH_Z, HATCH_Z + S)) # right of the hatch
 
     # Later: a few shelves inside the hall
     return boxes
+
+def ceiling_box():
+    """The ceiling separately, so we can draw it transparent and look inside."""
+    return (0, L, 0, W, H - T, H)   
+
+
+def all_boxes():
+    """Every static obstacle: use this for the planner and collision checks."""
+    return hall_boxes() + [ceiling_box()]
 
 
 START = (1.0, W / 2, 0.1)                            # on the floor, near the back wall
