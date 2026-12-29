@@ -12,6 +12,10 @@ HATCH_Z = 0.8               # height of the lower edge
 
 D = 0.5                     # distance of the waypoints in front of / behind the wall
 
+# Region in which the planner may sample: the hall plus a strip outside the hatch.
+# Floor is not a box, so z starts slightly above it.
+BOUNDS = (0, L + 2 * D, 0, W, 0.1, H)
+
 
 def hall_boxes():
     boxes = []
