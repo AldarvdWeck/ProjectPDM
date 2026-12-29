@@ -16,6 +16,11 @@ D = 0.5                     # distance of the waypoints in front of / behind the
 # Floor is not a box, so z starts slightly above it.
 BOUNDS = (0, L + 2 * D, 0, W, 0.1, H)
 
+# Shelves (racks across the hall, aisle on alternating sides)
+SHELF_D = 0.3               # depth of a shelf (in x)
+SHELF_H = H                 # full height: the drone must go around, not over
+AISLE = 1.2                 # width of the aisle next to each shelf
+
 
 def hall_boxes():
     boxes = []
@@ -34,7 +39,9 @@ def hall_boxes():
     boxes.append((x0, x1, 0, HATCH_Y - S / 2, HATCH_Z, HATCH_Z + S)) # left of the hatch
     boxes.append((x0, x1, HATCH_Y + S / 2, W, HATCH_Z, HATCH_Z + S)) # right of the hatch
 
-    # Later: a few shelves inside the hall
+    # Shelves
+    boxes.append((2.0, 2.0 + SHELF_D, 0, W - AISLE, 0, SHELF_H))   # shelf 1: aisle at y = W side
+    boxes.append((3.8, 3.8 + SHELF_D, AISLE, W, 0, SHELF_H))       # shelf 2: x ≈ 3.8, aisle at y = 0 side
     return boxes
 
 def ceiling_box():
