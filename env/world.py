@@ -35,9 +35,9 @@ def hall_boxes():
     # Front wall (x = L) with hatch: 4 boxes around the opening
     x0, x1 = L - T, L
     boxes.append((x0, x1, 0, W, 0, HATCH_Z))         # below the hatch  
-    boxes.append((x0, x1, 0, W, HATCH_Z + S, H))     # above the hatch
-    boxes.append((x0, x1, 0, HATCH_Y - S / 2, HATCH_Z, HATCH_Z + S)) # left of the hatch
-    boxes.append((x0, x1, HATCH_Y + S / 2, W, HATCH_Z, HATCH_Z + S)) # right of the hatch
+    boxes.append((x0, x1, 0, W, round(HATCH_Z + S, 1), H))     # above the hatch
+    boxes.append((x0, x1, 0, HATCH_Y - S / 2, HATCH_Z, round(HATCH_Z + S, 1))) # left of the hatch
+    boxes.append((x0, x1, HATCH_Y + S / 2, W, HATCH_Z, round(HATCH_Z + S, 1))) # right of the hatch
 
     # Shelves
     boxes.append((2.0, 2.0 + SHELF_D, 0, W - AISLE, 0, SHELF_H))   # shelf 1: aisle at y = W side
@@ -54,6 +54,8 @@ def all_boxes():
     return hall_boxes() + [ceiling_box()]
 
 
-START = (1.0, W / 2, 0.1)                            # on the floor, near the back wall
+START = (1.0, W / 2, 0.3)                            # on the floor, near the back wall
 W_IN  = (L - D, HATCH_Y, HATCH_Z + S / 2)              # D in front of the wall, inside
 W_OUT = (L + D, HATCH_Y, HATCH_Z + S / 2)          # D behind the wall, outside
+
+GOAL = W_OUT #change when destination is defined

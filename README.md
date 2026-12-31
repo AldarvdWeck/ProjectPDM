@@ -196,3 +196,13 @@ sim.close()
 To fly your own path (e.g. from RRT*), replace `[START, W_IN, W_OUT]` with your list of waypoints.
 
 **Known issue:** the PID overshoots the final waypoint by about 15–20 cm, because it gets no target velocity yet (see GitHub issue).
+
+### RRT
+
+The RRT* planner is implemented in `planning/RRT.py`. Its `World` class is initialized with the obstacle boxes, lower and upper workspace bounds, start point and goal point. `RRT` takes that `World` and planner settings such as drone radius, step size, goal bias and iteration limit.
+
+Run `python -m scripts.make_RRT` from the repository root. The script builds the `World` from `env/world.py`, initializes and runs `RRT`, saves the resulting path to `planning/rrt_path.npy`, and plots it. The current solution is not optimal, but I think RRT* can be improved with further iterations or tuning. For now, `GOAL` is set to `W_OUT`, replace it with the actual delivery destination once that is defined.
+
+
+
+
